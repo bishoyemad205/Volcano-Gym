@@ -70,6 +70,7 @@ namespace PowerFitnes
             builder.Services.AddScoped<ITokenServices, TokenServices>();
             builder.Services.Configure<JWTSetting>(builder.Configuration.GetSection("JWTSetting"));
             builder.Services.Configure<PricingSetting>(builder.Configuration.GetSection("Pricing"));
+            builder.Services.AddKeyedScoped<IDataSeeder, PlanSeeding>("Plan");
             builder.Services
         .AddIdentity<ApplicationUser, IdentityRole>(options =>
         {
@@ -148,6 +149,15 @@ namespace PowerFitnes
             using (var scope = app.Services.CreateScope())
             {
                 var seeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
+                await seeder.SeedAsync();
+            }
+
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var seeder = scope.ServiceProvider
+                    .GetRequiredKeyedService<IDataSeeder>("Plan");
+
                 await seeder.SeedAsync();
             }
 
